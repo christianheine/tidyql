@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Class-based dark mode (Tailwind v4 defaults to media-query). */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #18181b;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+html.dark body {
+  background: #09090b;
+  color: #fafafa;
+}
+
+/* Lightweight Radix state animations (replacement for tailwindcss-animate) */
+@keyframes tidyql-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tidyql-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes tidyql-zoom-in {
+  from { transform: translate(-50%, -50%) scale(0.96); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes tidyql-zoom-out {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  to { transform: translate(-50%, -50%) scale(0.96); opacity: 0; }
+}
+
+[data-state="open"][data-radix-dialog-overlay],
+[data-state="open"][data-radix-popper-content-wrapper] > * {
+  animation: tidyql-fade-in 120ms ease-out;
+}
+[data-state="closed"][data-radix-dialog-overlay] {
+  animation: tidyql-fade-out 100ms ease-in;
+}
+[data-state="open"][role="dialog"] {
+  animation: tidyql-zoom-in 140ms ease-out;
+}
+[data-state="closed"][role="dialog"] {
+  animation: tidyql-zoom-out 100ms ease-in;
 }

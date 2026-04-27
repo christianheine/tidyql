@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TidyQL
 
-## Getting Started
+A local-first SQL formatter for the browser. Paste SQL, get it formatted to your preferences. Nothing is sent to a server — formatting and settings live entirely in your browser.
 
-First, run the development server:
+## Features
+
+- **16 SQL dialects** (Standard, PostgreSQL, MySQL, BigQuery, Snowflake, T-SQL, …) via [sql-formatter](https://github.com/sql-formatter-org/sql-formatter)
+- **CodeMirror 6** editor with SQL syntax highlighting for both input and output
+- **Configurable formatting** — keyword/data-type/function/identifier casing, indent style, tab width, line wrap, logical-operator placement, etc.
+- **Live preview** — settings apply instantly in a side panel that sits next to the formatted output
+- **Light / dark theme** with persisted preference
+- **Local persistence** — both your input and your formatting preferences are stored in `localStorage` only
+- Copy to clipboard or download as `.sql`
+
+## Stack
+
+- Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
+- Tailwind CSS v4 (class-based dark mode via `@custom-variant`)
+- Radix UI primitives (Select, Switch)
+- Zustand with `persist` middleware
+- CodeMirror 6 + `@codemirror/lang-sql`
+- `sql-formatter`
+
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm typecheck    # tsc --noEmit
+pnpm lint
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> Heads up: when changing top-level Tailwind v4 at-rules (`@custom-variant`, `@theme`) in `app/globals.css`, restart `pnpm dev` — Turbopack HMR doesn't pick them up.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/                 # Next.js App Router (page, layout, globals.css)
+components/
+  sql-editor.tsx     # CodeMirror 6 wrapper, swaps theme via Compartment
+  settings-sidebar.tsx
+  ui/                # Button, Select, Switch, Dialog primitives
+lib/
+  store.ts           # Zustand settings store + dialect list
+  theme.ts           # Theme store + useApplyTheme hook
+  format.ts          # Pure formatter wrapper
+  utils.ts           # cn() helper
+```
 
-## Learn More
+LocalStorage keys: `tidyql:settings`, `tidyql:theme`, `tidyql:input`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy to Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Two options.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### A. CLI (fastest)
 
-## Deploy on Vercel
+```bash
+pnpm dlx vercel@latest login
+pnpm dlx vercel@latest        # first run: links + deploys a preview
+pnpm dlx vercel@latest --prod # deploys to production
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The first invocation interactively asks for the scope (your account or team) and project name, writes a `.vercel/` directory with the link, and triggers a preview build. Subsequent runs reuse the link.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### B. GitHub import (recommended for ongoing work)
+
+1. Push this repo to GitHub.
+2. On [vercel.com/new](https://vercel.com/new), import the repository.
+3. Accept the auto-detected settings — Vercel detects Next.js and uses `pnpm install` + `pnpm build` automatically. No environment variables are needed (the app is fully client-side).
+4. Every push to `main` becomes a production deploy; every other branch / PR gets a preview URL.
+
+That's it — there is no backend, no database, no API routes, and no env vars to set.
